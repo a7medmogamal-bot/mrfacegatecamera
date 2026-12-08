@@ -2,68 +2,121 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>FaceGate Camera</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#070b18" />
+<title>FaceGate · Camera</title>
 <style>
   :root {
-    --bg-1: #0b1020;
-    --bg-2: #131a35;
-    --glass: rgba(255, 255, 255, 0.08);
-    --glass-border: rgba(255, 255, 255, 0.18);
-    --accent: #4f8cff;
-    --accent-2: #7c5cff;
-    --success: #22c55e;
-    --danger: #ef4444;
-    --warn: #f59e0b;
-    --text: #eaf0ff;
-    --muted: #9aa7c7;
-    --radius: 18px;
-    --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --bg-1: #070b18;
+    --bg-2: #0e1630;
+    --glass: rgba(255, 255, 255, 0.06);
+    --glass-hi: rgba(255, 255, 255, 0.12);
+    --border: rgba(255, 255, 255, 0.14);
+    --accent: #5b8cff;
+    --accent-2: #a56bff;
+    --accent-3: #3ddcff;
+    --success: #34d399;
+    --danger: #ff5c7a;
+    --warn: #fbbf24;
+    --text: #eef3ff;
+    --muted: #93a1c4;
+    --radius: 20px;
+    --radius-sm: 14px;
+    --font: "Segoe UI", "Tahoma", system-ui, -apple-system, sans-serif;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur: 0.55s;
+    --pad: clamp(14px, 2vw, 24px);
+    --gap: clamp(12px, 1.6vw, 20px);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
 
   body {
-    min-height: 100vh;
     font-family: var(--font);
     color: var(--text);
-    background:
-      radial-gradient(1200px 600px at 10% -10%, #1b2a5c 0%, transparent 60%),
-      radial-gradient(1000px 500px at 110% 110%, #2a1b5c 0%, transparent 60%),
-      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    background: var(--bg-1);
+    overflow: hidden;
+    position: relative;
+    min-height: 100dvh;
+    padding:
+      env(safe-area-inset-top, 0)
+      env(safe-area-inset-right, 0)
+      env(safe-area-inset-bottom, 0)
+      env(safe-area-inset-left, 0);
+  }
+
+  /* animated background */
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    width: 70vmax;
+    height: 70vmax;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: 0.5;
+    z-index: -1;
+    animation: float 20s var(--ease) infinite alternate;
+    pointer-events: none;
+  }
+  body::before {
+    background: radial-gradient(circle, #2a4bff 0%, transparent 70%);
+    top: -30vmax; right: -15vmax;
+  }
+  body::after {
+    background: radial-gradient(circle, #a52aff 0%, transparent 70%);
+    bottom: -35vmax; left: -20vmax;
+    animation-delay: -8s;
+  }
+  @keyframes float {
+    from { transform: translate3d(0,0,0) scale(1); }
+    to   { transform: translate3d(5vmax, 4vmax, 0) scale(1.18); }
+  }
+
+  /* ==== APP SHELL ==== */
+  .app {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-  }
-
-  .card {
+    flex-direction: column;
+    height: 100dvh;
     width: 100%;
-    max-width: 960px;
-    background: var(--glass);
-    border: 1px solid var(--glass-border);
-    border-radius: var(--radius);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
-    padding: 28px;
+    padding: var(--pad);
+    gap: var(--gap);
+    position: relative;
+    z-index: 1;
   }
 
+  /* ==== HEADER ==== */
   .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 20px;
-    gap: 12px;
+    gap: 14px;
     flex-wrap: wrap;
+    flex-shrink: 0;
   }
-
   .brand {
-    font-size: 22px;
-    font-weight: 700;
+    font-size: clamp(16px, 2.2vw, 22px);
+    font-weight: 800;
     letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
   }
-  .brand span { color: var(--accent); }
+  .brand .dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent-3);
+    box-shadow: 0 0 16px var(--accent-3);
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+  .brand span {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
 
   .user-box {
     display: flex;
@@ -71,220 +124,375 @@
     gap: 10px;
     font-size: 13px;
     color: var(--muted);
+    padding: 5px 10px 5px 5px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    animation: fadeIn 0.4s var(--ease) both;
   }
   .user-box img {
-    width: 32px; height: 32px; border-radius: 50%;
-    border: 1px solid var(--glass-border);
+    width: 30px; height: 30px; border-radius: 50%;
+    border: 1px solid var(--border);
+    object-fit: cover;
+  }
+  .user-box .name { color: var(--text); font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
   }
 
-  .screen { display: none; }
-  .screen.active { display: block; }
+  /* ==== SCREENS ==== */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+  }
+  .screen {
+    display: none;
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    width: 100%;
+    min-height: 0;
+  }
+  .screen.active {
+    display: flex;
+    flex-direction: column;
+    opacity: 1;
+    transform: translateY(0);
+  }
 
-  /* Login */
-  #screen-login .content {
+  /* ==== LOGIN / LOADING / NOTLINKED ==== */
+  .center-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     text-align: center;
-    padding: 40px 10px;
+    padding: 20px;
+    gap: 10px;
   }
-  #screen-login h1 {
-    font-size: 26px;
-    margin-bottom: 10px;
+  .center-content h1 {
+    font-size: clamp(24px, 4vw, 34px);
+    background: linear-gradient(90deg, var(--text), var(--muted));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
   }
-  #screen-login p {
+  .center-content p {
     color: var(--muted);
-    margin-bottom: 28px;
-    line-height: 1.7;
+    line-height: 1.8;
+    max-width: 480px;
+    font-size: clamp(13px, 1.6vw, 15px);
   }
 
+  /* ==== BUTTONS ==== */
   .btn {
     cursor: pointer;
     border: none;
-    border-radius: 14px;
+    border-radius: var(--radius-sm);
     padding: 14px 26px;
+    min-height: 44px;
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 700;
     font-family: var(--font);
     color: #fff;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    transition: transform 0.15s ease, box-shadow 0.2s ease;
-    box-shadow: 0 10px 30px rgba(79, 140, 255, 0.35);
+    transition: transform 0.2s var(--ease), box-shadow 0.3s var(--ease), filter 0.2s;
+    box-shadow: 0 12px 32px rgba(91, 140, 255, 0.4);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
   }
-  .btn:hover { transform: translateY(-2px); }
-  .btn:active { transform: translateY(0); }
+  .btn::after {
+    content: "";
+    position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.4) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.8s var(--ease);
+    z-index: -1;
+  }
+  .btn:hover::after { transform: translateX(100%); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(91, 140, 255, 0.55); }
+  .btn:active { transform: translateY(0) scale(0.98); }
   .btn.ghost {
     background: transparent;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border);
     box-shadow: none;
     color: var(--text);
   }
+  .btn.ghost:hover { background: var(--glass-hi); }
 
-  /* Camera */
+  /* ==== LOADER ==== */
+  .loader {
+    width: 46px; height: 46px;
+    border: 3px solid rgba(255,255,255,0.12);
+    border-top-color: var(--accent);
+    border-right-color: var(--accent-2);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ==== CAMERA SCREEN LAYOUT ==== */
+  .camera-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--gap);
+    min-height: 0;
+    height: 100%;
+  }
+
   .cam-wrap {
     position: relative;
     width: 100%;
-    aspect-ratio: 4 / 3;
+    height: 100%;
+    min-height: 0;
     background: #000;
     border-radius: var(--radius);
     overflow: hidden;
-    border: 1px solid var(--glass-border);
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
+    animation: fadeIn 0.6s var(--ease) both;
   }
   #video, #overlay {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
     object-fit: cover;
   }
   #overlay { pointer-events: none; }
 
   .cam-status {
     position: absolute;
-    top: 14px;
-    right: 14px;
-    padding: 8px 14px;
+    top: 14px; right: 14px;
+    padding: 8px 16px;
     border-radius: 999px;
     font-size: 12px;
-    font-weight: 600;
-    background: rgba(0, 0, 0, 0.55);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(8px);
+    font-weight: 700;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
-  .cam-status.scanning { color: var(--accent); }
+  .cam-status::before {
+    content: "";
+    width: 8px; height: 8px; border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 10px currentColor;
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+  .cam-status.scanning { color: var(--accent-3); }
   .cam-status.ok { color: var(--success); }
   .cam-status.warn { color: var(--warn); }
   .cam-status.err { color: var(--danger); }
 
-  /* Result banner */
+  /* ==== SIDE PANEL (result + log) ==== */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    min-height: 0;
+  }
+
   .result-banner {
-    margin-top: 18px;
-    padding: 18px 20px;
-    border-radius: var(--radius);
-    border: 1px solid var(--glass-border);
+    padding: 16px 20px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
     background: var(--glass);
-    display: none;
+    backdrop-filter: blur(14px);
+    display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
     flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(-10px);
+    pointer-events: none;
+    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease), border-color 0.3s, background 0.3s;
   }
-  .result-banner.show { display: flex; }
-  .result-banner.success { border-color: rgba(34,197,94,0.5); background: rgba(34,197,94,0.08); }
-  .result-banner.danger  { border-color: rgba(239,68,68,0.5);  background: rgba(239,68,68,0.08); }
-  .result-banner.warn    { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.08); }
+  .result-banner.show {
+    opacity: 1; transform: translateY(0); pointer-events: auto;
+  }
+  .result-banner.success { border-color: rgba(52,211,153,0.5); background: rgba(52,211,153,0.09); }
+  .result-banner.warn    { border-color: rgba(251,191,36,0.5);  background: rgba(251,191,36,0.09); }
+  .result-banner.danger  { border-color: rgba(255,92,122,0.5);  background: rgba(255,92,122,0.09); }
 
-  .result-name { font-size: 20px; font-weight: 700; }
-  .result-sub  { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .result-name {
+    font-size: clamp(16px, 2vw, 22px);
+    font-weight: 800;
+    letter-spacing: 0.3px;
+  }
+  .result-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
 
   .badge {
     display: inline-block;
-    padding: 6px 12px;
+    padding: 7px 14px;
     border-radius: 999px;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    animation: badgeIn 0.45s var(--ease) both;
   }
-  .badge.ok  { background: rgba(34,197,94,0.18);  color: var(--success); }
-  .badge.no  { background: rgba(239,68,68,0.18);  color: var(--danger); }
-
-  /* Loading */
-  .loader {
-    width: 44px; height: 44px;
-    border: 4px solid rgba(255,255,255,0.15);
-    border-top-color: var(--accent);
-    border-radius: 50%;
-    animation: spin 0.9s linear infinite;
-    margin: 0 auto 18px;
+  @keyframes badgeIn {
+    from { opacity: 0; transform: scale(0.7); }
+    to   { opacity: 1; transform: scale(1); }
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .badge.ok { background: rgba(52,211,153,0.18); color: var(--success); box-shadow: 0 0 20px rgba(52,211,153,0.25); }
+  .badge.no { background: rgba(255,92,122,0.18); color: var(--danger); box-shadow: 0 0 20px rgba(255,92,122,0.25); }
 
-  .center { text-align: center; padding: 40px 10px; }
-
-  /* Log list */
   .log {
-    margin-top: 18px;
-    max-height: 160px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     font-size: 13px;
     color: var(--muted);
-    border-top: 1px solid var(--glass-border);
-    padding-top: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    background: var(--glass);
+    backdrop-filter: blur(14px);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
   }
+  .log::-webkit-scrollbar { width: 6px; }
+  .log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+
   .log-item {
-    padding: 6px 0;
+    padding: 7px 0;
     border-bottom: 1px dashed rgba(255,255,255,0.06);
     display: flex;
     justify-content: space-between;
     gap: 10px;
+    animation: logIn 0.4s var(--ease) both;
   }
+  @keyframes logIn {
+    from { opacity: 0; transform: translateX(14px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .log-item:last-child { border-bottom: none; }
+  .log-item .time { font-size: 11px; opacity: 0.7; flex-shrink: 0; }
 
   .hidden { display: none !important; }
   .mt { margin-top: 16px; }
+
+  /* ==== RESPONSIVE ==== */
+
+  /* Tablet: side-by-side */
+  @media (min-width: 768px) {
+    .camera-layout {
+      grid-template-columns: 1fr 320px;
+      grid-template-rows: 1fr;
+    }
+    .camera-layout .cam-wrap { height: 100%; }
+    .side-panel {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+    }
+    .result-banner { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* Desktop: wider side panel */
+  @media (min-width: 1200px) {
+    .camera-layout {
+      grid-template-columns: 1fr 380px;
+    }
+  }
+
+  /* Small phone: keep camera aspect, shrink panel */
+  @media (max-width: 480px) {
+    .camera-layout { grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr); }
+    .log { max-height: 140px; }
+    .user-box .name { display: none; }
+    .cam-status { font-size: 11px; padding: 6px 12px; }
+    .result-banner { padding: 14px 16px; }
+  }
+
+  /* Very short landscape (e.g. phone landscape) */
+  @media (max-height: 500px) and (orientation: landscape) {
+    .app { padding: 8px; gap: 8px; }
+    .camera-layout {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr;
+    }
+    .log { max-height: 100%; }
+    .header .brand { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
 
-<div class="card">
+<div class="app">
 
   <div class="header">
-    <div class="brand">Face<span>Gate</span> · Camera</div>
+    <div class="brand"><span class="dot"></span>Face<span>Gate</span> · Camera</div>
     <div class="user-box" id="userBox" style="display:none;">
       <img id="userPhoto" alt="user" />
-      <span id="userName"></span>
-      <button class="btn ghost" style="padding:8px 14px;font-size:12px;" id="logoutBtn">خروج</button>
+      <span class="name" id="userName"></span>
+      <button class="btn ghost" style="padding:6px 12px;font-size:12px;min-height:auto;" id="logoutBtn">خروج</button>
     </div>
   </div>
 
-  <!-- SCREEN: LOGIN -->
-  <div class="screen active" id="screen-login">
-    <div class="content">
-      <h1>تسجيل الدخول</h1>
-      <p>سجل دخول بحساب Google الخاص بالأدمن. لن تعمل الكاميرا إلا بعد التأكد من ربط الحساب بلوحة التحكم.</p>
-      <button class="btn" id="googleLoginBtn">تسجيل الدخول بـ Google</button>
-      <div class="loader hidden" id="loginLoader" style="margin-top:24px;"></div>
-      <p id="loginError" class="hidden" style="color:var(--danger);margin-top:16px;"></p>
-    </div>
-  </div>
+  <div class="stage">
 
-  <!-- SCREEN: LOADING MODELS -->
-  <div class="screen" id="screen-loading">
-    <div class="center">
-      <div class="loader"></div>
-      <p id="loadingText">جاري تحميل موديلات التعرف على الوجوه...</p>
-    </div>
-  </div>
-
-  <!-- SCREEN: NOT LINKED -->
-  <div class="screen" id="screen-notlinked">
-    <div class="center">
-      <h1 style="color:var(--warn);">الحساب غير مرتبط</h1>
-      <p style="color:var(--muted);margin-top:10px;line-height:1.8;">
-        هذا الحساب غير مصرح له باستخدام الكاميرا.<br/>
-        يرجى تسجيل الدخول أولاً إلى لوحة تحكم الأدمن بنفس الحساب، ثم إعادة المحاولة هنا.
-      </p>
-      <button class="btn ghost mt" id="retryLinkBtn">إعادة المحاولة</button>
-    </div>
-  </div>
-
-  <!-- SCREEN: CAMERA -->
-  <div class="screen" id="screen-camera">
-    <div class="cam-wrap">
-      <video id="video" autoplay muted playsinline></video>
-      <canvas id="overlay"></canvas>
-      <div class="cam-status scanning" id="camStatus">جاري البحث...</div>
-    </div>
-
-    <div class="result-banner" id="resultBanner">
-      <div>
-        <div class="result-name" id="resultName"></div>
-        <div class="result-sub" id="resultSub"></div>
+    <!-- LOGIN -->
+    <div class="screen active" id="screen-login">
+      <div class="center-content">
+        <h1>تسجيل الدخول</h1>
+        <p>سجل دخول بحساب Google الخاص بالأدمن. لن تعمل الكاميرا إلا بعد التأكد من ربط الحساب بلوحة التحكم.</p>
+        <button class="btn mt" id="googleLoginBtn">تسجيل الدخول بـ Google</button>
+        <div class="loader hidden mt" id="loginLoader"></div>
+        <p id="loginError" class="hidden" style="color:var(--danger);"></p>
       </div>
-      <div id="resultBadge"></div>
     </div>
 
-    <div class="log" id="logList"></div>
-  </div>
+    <!-- LOADING -->
+    <div class="screen" id="screen-loading">
+      <div class="center-content">
+        <div class="loader"></div>
+        <p id="loadingText">جاري تحميل موديلات التعرف على الوجوه...</p>
+      </div>
+    </div>
 
+    <!-- NOT LINKED -->
+    <div class="screen" id="screen-notlinked">
+      <div class="center-content">
+        <h1 style="color:var(--warn);">الحساب غير مرتبط</h1>
+        <p>هذا الحساب غير مصرح له باستخدام الكاميرا. يرجى تسجيل الدخول أولاً إلى لوحة تحكم الأدمن بنفس الحساب، ثم إعادة المحاولة هنا.</p>
+        <button class="btn ghost mt" id="retryLinkBtn">إعادة المحاولة</button>
+      </div>
+    </div>
+
+    <!-- CAMERA -->
+    <div class="screen" id="screen-camera">
+      <div class="camera-layout">
+        <div class="cam-wrap">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="overlay"></canvas>
+          <div class="cam-status scanning" id="camStatus">جاري البحث...</div>
+        </div>
+        <div class="side-panel">
+          <div class="result-banner" id="resultBanner">
+            <div>
+              <div class="result-name" id="resultName"></div>
+              <div class="result-sub" id="resultSub"></div>
+            </div>
+            <div id="resultBadge"></div>
+          </div>
+          <div class="log" id="logList"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </div>
 
-<!-- Firebase SDK -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
@@ -292,10 +500,10 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
   initializeFirestore, persistentLocalCache, persistentSingleTabManager,
-  doc, getDoc, getDocs, collection, addDoc, query, where, serverTimestamp
+  doc, getDoc, getDocs, collection, addDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ====== CONFIG ======
+// ===== CONFIG =====
 const firebaseConfig = {
   apiKey: "AIzaSyByCLX57FofcgyQxTjNVZwzaCzVppoaXLM",
   authDomain: "mrfacegate.firebaseapp.com",
@@ -306,24 +514,20 @@ const firebaseConfig = {
   measurementId: "G-3V60QLSH03"
 };
 
-// ImgBB API Key - ضع المفتاح هنا (غير آمن، للتجربة فقط)
-const IMGBB_API_KEY = "ضع_مفتاح_ImgBB_هنا";
-
 const FACE_API_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js";
 const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model";
 
 const MATCH_THRESHOLD = 0.6;
-const SCAN_INTERVAL_MS = 1200;
-const UNKNOWN_COOLDOWN_MS = 60 * 1000; // 60 ثانية بين كل رفع لصورة مجهول
+const SCAN_INTERVAL_MS = 1100;
+const UNKNOWN_COOLDOWN_MS = 60000;
 
-// ====== INIT ======
+// ===== INIT =====
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() })
 });
 
-// ====== DOM ======
 const $ = (id) => document.getElementById(id);
 const screens = {
   login: $("screen-login"),
@@ -332,11 +536,13 @@ const screens = {
   camera: $("screen-camera"),
 };
 function showScreen(name) {
-  Object.values(screens).forEach(s => s.classList.remove("active"));
-  screens[name].classList.add("active");
+  Object.entries(screens).forEach(([k, el]) => {
+    if (k === name) el.classList.add("active");
+    else el.classList.remove("active");
+  });
 }
 
-// ====== AUTH ======
+// ===== AUTH =====
 const provider = new GoogleAuthProvider();
 
 $("googleLoginBtn").addEventListener("click", async () => {
@@ -353,6 +559,7 @@ $("googleLoginBtn").addEventListener("click", async () => {
 });
 
 $("logoutBtn").addEventListener("click", async () => {
+  scanning = false;
   await signOut(auth);
   location.reload();
 });
@@ -365,6 +572,8 @@ let modelsLoaded = false;
 let knownStudents = [];
 let lastUnknownUpload = 0;
 let scanning = false;
+let lastRecognizedId = null;
+let lastRecognizedAt = 0;
 
 onAuthStateChanged(auth, async (user) => {
   if (!user) {
@@ -410,7 +619,7 @@ async function checkLinkAndStart() {
   startScanLoop();
 }
 
-// ====== FACE API ======
+// ===== FACE API =====
 async function loadFaceApi() {
   if (faceApiReady) return;
   await new Promise((resolve, reject) => {
@@ -443,10 +652,10 @@ async function loadKnownStudents() {
   addLog(`تم تحميل ${knownStudents.length} طالب`);
 }
 
-// ====== CAMERA ======
+// ===== CAMERA =====
 const video = $("video");
 const overlay = $("overlay");
-let overlayCtx = overlay.getContext("2d");
+const overlayCtx = overlay.getContext("2d");
 
 async function startCamera() {
   try {
@@ -474,17 +683,13 @@ function setCamStatus(text, cls) {
   el.className = "cam-status " + (cls || "scanning");
 }
 
-// ====== SCAN LOOP ======
+// ===== SCAN LOOP =====
 async function startScanLoop() {
   if (scanning) return;
   scanning = true;
   while (scanning) {
-    if (video.readyState === 4 && knownStudents.length >= 0) {
-      try {
-        await scanOnce();
-      } catch (e) {
-        console.error(e);
-      }
+    if (video.readyState === 4) {
+      try { await scanOnce(); } catch (e) { console.error(e); }
     }
     await new Promise(r => setTimeout(r, SCAN_INTERVAL_MS));
   }
@@ -524,17 +729,15 @@ function drawBox(detection) {
   const sy = overlay.height / video.videoHeight;
   const x = box.x * sx, y = box.y * sy, w = box.width * sx, h = box.height * sy;
 
-  overlayCtx.strokeStyle = "#4f8cff";
+  overlayCtx.strokeStyle = "#5b8cff";
   overlayCtx.lineWidth = 3;
-  overlayCtx.shadowColor = "#4f8cff";
+  overlayCtx.shadowColor = "#5b8cff";
   overlayCtx.shadowBlur = 14;
   overlayCtx.strokeRect(x, y, w, h);
   overlayCtx.shadowBlur = 0;
 
-  // landmarks
-  const pts = detection.landmarks.positions;
-  overlayCtx.fillStyle = "#7c5cff";
-  for (const p of pts) {
+  overlayCtx.fillStyle = "#a56bff";
+  for (const p of detection.landmarks.positions) {
     overlayCtx.beginPath();
     overlayCtx.arc(p.x * sx, p.y * sy, 1.6, 0, Math.PI * 2);
     overlayCtx.fill();
@@ -559,18 +762,18 @@ function euclidean(a, b) {
   return Math.sqrt(sum);
 }
 
-// ====== RECOGNIZED ======
-let lastRecognizedId = null;
-let lastRecognizedAt = 0;
-
+// ===== RECOGNIZED =====
 async function handleRecognized(student) {
   const now = Date.now();
-  // امنع التكرار السريع لنفس الطالب
   if (lastRecognizedId === student.id && now - lastRecognizedAt < 15000) return;
   lastRecognizedId = student.id;
   lastRecognizedAt = now;
 
-  showResult(student.name, student.paid ? "تم تسجيل الحضور" : "حاضر - لم يدفع الشهر", student.paid);
+  showResult(
+    student.name,
+    student.paid ? "تم تسجيل الحضور" : "حاضر - لم يدفع الشهر",
+    student.paid
+  );
 
   try {
     await addDoc(collection(db, "attendance"), {
@@ -586,7 +789,7 @@ async function handleRecognized(student) {
   }
 }
 
-// ====== UNKNOWN ======
+// ===== UNKNOWN =====
 async function handleUnknown(detection) {
   const now = Date.now();
   if (now - lastUnknownUpload < UNKNOWN_COOLDOWN_MS) return;
@@ -594,7 +797,7 @@ async function handleUnknown(detection) {
 
   try {
     const dataUrl = captureFrameDataUrl(detection.detection.box);
-    const imageUrl = await uploadToImgBB(dataUrl);
+    const imageUrl = await uploadImage(dataUrl);
 
     await addDoc(collection(db, "unknown_visitors"), {
       imageUrl,
@@ -623,22 +826,23 @@ function captureFrameDataUrl(box) {
   return c.toDataURL("image/jpeg", 0.85);
 }
 
-async function uploadToImgBB(dataUrl) {
-  const base64 = dataUrl.split(",")[1];
-  const form = new FormData();
-  form.append("key", IMGBB_API_KEY);
-  form.append("image", base64);
-
-  const res = await fetch("https://api.imgbb.com/1/upload", {
+// ==== رفع الصورة عبر Vercel API (ImgBB key في env) ====
+async function uploadImage(dataUrl) {
+  const res = await fetch("/api/upload", {
     method: "POST",
-    body: form,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ image: dataUrl }),
   });
+  if (!res.ok) {
+    const t = await res.text();
+    throw new Error("Upload failed: " + t);
+  }
   const json = await res.json();
-  if (!json.success) throw new Error(json.error?.message || "فشل رفع الصورة");
-  return json.data.url;
+  if (!json.url) throw new Error("No URL returned");
+  return json.url;
 }
 
-// ====== RESULT UI ======
+// ===== RESULT UI =====
 function showResult(name, sub, paid) {
   const banner = $("resultBanner");
   const badge = $("resultBadge");
@@ -648,7 +852,8 @@ function showResult(name, sub, paid) {
   badge.innerHTML = paid
     ? '<span class="badge ok">مدفوع</span>'
     : '<span class="badge no">غير مدفوع</span>';
-  setTimeout(() => banner.classList.remove("show"), 5000);
+  clearTimeout(showResult._t);
+  showResult._t = setTimeout(() => banner.classList.remove("show"), 5000);
 }
 
 function addLog(text) {
@@ -656,15 +861,10 @@ function addLog(text) {
   const item = document.createElement("div");
   item.className = "log-item";
   const time = new Date().toLocaleTimeString("ar-EG");
-  item.innerHTML = `<span>${text}</span><span>${time}</span>`;
+  item.innerHTML = `<span>${text}</span><span class="time">${time}</span>`;
   list.prepend(item);
   while (list.children.length > 30) list.removeChild(list.lastChild);
 }
-
-// ربط faceapi بالـ window بعد تحميل السكريبت
-window.addEventListener("load", () => {
-  if (window.faceapi) faceApiReady = true;
-});
 </script>
 </body>
 </html>
