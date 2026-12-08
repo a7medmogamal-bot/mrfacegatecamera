@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FaceGate Camera</title>
+<style>
+  :root {
+    --bg-1: #0b1020;
+    --bg-2: #131a35;
+    --glass: rgba(255, 255, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.18);
+    --accent: #4f8cff;
+    --accent-2: #7c5cff;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warn: #f59e0b;
+    --text: #eaf0ff;
+    --muted: #9aa7c7;
+    --radius: 18px;
+    --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    font-family: var(--font);
+    color: var(--text);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #1b2a5c 0%, transparent 60%),
+      radial-gradient(1000px 500px at 110% 110%, #2a1b5c 0%, transparent 60%),
+      linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 960px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    padding: 28px;
+  }
+
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .brand span { color: var(--accent); }
+
+  .user-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .user-box img {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 1px solid var(--glass-border);
+  }
+
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* Login */
+  #screen-login .content {
+    text-align: center;
+    padding: 40px 10px;
+  }
+  #screen-login h1 {
+    font-size: 26px;
+    margin-bottom: 10px;
+  }
+  #screen-login p {
+    color: var(--muted);
+    margin-bottom: 28px;
+    line-height: 1.7;
+  }
+
+  .btn {
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 26px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font);
+    color: #fff;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    transition: transform 0.15s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 30px rgba(79, 140, 255, 0.35);
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn:active { transform: translateY(0); }
+  .btn.ghost {
+    background: transparent;
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
+    color: var(--text);
+  }
+
+  /* Camera */
+  .cam-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+  }
+  #video, #overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  #overlay { pointer-events: none; }
+
+  .cam-status {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(8px);
+  }
+  .cam-status.scanning { color: var(--accent); }
+  .cam-status.ok { color: var(--success); }
+  .cam-status.warn { color: var(--warn); }
+  .cam-status.err { color: var(--danger); }
+
+  /* Result banner */
+  .result-banner {
+    margin-top: 18px;
+    padding: 18px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--glass-border);
+    background: var(--glass);
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .result-banner.show { display: flex; }
+  .result-banner.success { border-color: rgba(34,197,94,0.5); background: rgba(34,197,94,0.08); }
+  .result-banner.danger  { border-color: rgba(239,68,68,0.5);  background: rgba(239,68,68,0.08); }
+  .result-banner.warn    { border-color: rgba(245,158,11,0.5); background: rgba(245,158,11,0.08); }
+
+  .result-name { font-size: 20px; font-weight: 700; }
+  .result-sub  { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .badge {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge.ok  { background: rgba(34,197,94,0.18);  color: var(--success); }
+  .badge.no  { background: rgba(239,68,68,0.18);  color: var(--danger); }
+
+  /* Loading */
+  .loader {
+    width: 44px; height: 44px;
+    border: 4px solid rgba(255,255,255,0.15);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+    margin: 0 auto 18px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .center { text-align: center; padding: 40px 10px; }
+
+  /* Log list */
+  .log {
+    margin-top: 18px;
+    max-height: 160px;
+    overflow-y: auto;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px solid var(--glass-border);
+    padding-top: 14px;
+  }
+  .log-item {
+    padding: 6px 0;
+    border-bottom: 1px dashed rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .hidden { display: none !important; }
+  .mt { margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <div class="header">
+    <div class="brand">Face<span>Gate</span> · Camera</div>
+    <div class="user-box" id="userBox" style="display:none;">
+      <img id="userPhoto" alt="user" />
+      <span id="userName"></span>
+      <button class="btn ghost" style="padding:8px 14px;font-size:12px;" id="logoutBtn">خروج</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: LOGIN -->
+  <div class="screen active" id="screen-login">
+    <div class="content">
+      <h1>تسجيل الدخول</h1>
+      <p>سجل دخول بحساب Google الخاص بالأدمن. لن تعمل الكاميرا إلا بعد التأكد من ربط الحساب بلوحة التحكم.</p>
+      <button class="btn" id="googleLoginBtn">تسجيل الدخول بـ Google</button>
+      <div class="loader hidden" id="loginLoader" style="margin-top:24px;"></div>
+      <p id="loginError" class="hidden" style="color:var(--danger);margin-top:16px;"></p>
+    </div>
+  </div>
+
+  <!-- SCREEN: LOADING MODELS -->
+  <div class="screen" id="screen-loading">
+    <div class="center">
+      <div class="loader"></div>
+      <p id="loadingText">جاري تحميل موديلات التعرف على الوجوه...</p>
+    </div>
+  </div>
+
+  <!-- SCREEN: NOT LINKED -->
+  <div class="screen" id="screen-notlinked">
+    <div class="center">
+      <h1 style="color:var(--warn);">الحساب غير مرتبط</h1>
+      <p style="color:var(--muted);margin-top:10px;line-height:1.8;">
+        هذا الحساب غير مصرح له باستخدام الكاميرا.<br/>
+        يرجى تسجيل الدخول أولاً إلى لوحة تحكم الأدمن بنفس الحساب، ثم إعادة المحاولة هنا.
+      </p>
+      <button class="btn ghost mt" id="retryLinkBtn">إعادة المحاولة</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: CAMERA -->
+  <div class="screen" id="screen-camera">
+    <div class="cam-wrap">
+      <video id="video" autoplay muted playsinline></video>
+      <canvas id="overlay"></canvas>
+      <div class="cam-status scanning" id="camStatus">جاري البحث...</div>
+    </div>
+
+    <div class="result-banner" id="resultBanner">
+      <div>
+        <div class="result-name" id="resultName"></div>
+        <div class="result-sub" id="resultSub"></div>
+      </div>
+      <div id="resultBadge"></div>
+    </div>
+
+    <div class="log" id="logList"></div>
+  </div>
+
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {
+  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {
+  initializeFirestore, persistentLocalCache, persistentSingleTabManager,
+  doc, getDoc, getDocs, collection, addDoc, query, where, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// ====== CONFIG ======
+const firebaseConfig = {
+  apiKey: "AIzaSyByCLX57FofcgyQxTjNVZwzaCzVppoaXLM",
+  authDomain: "mrfacegate.firebaseapp.com",
+  projectId: "mrfacegate",
+  storageBucket: "mrfacegate.firebasestorage.app",
+  messagingSenderId: "876979553877",
+  appId: "1:876979553877:web:e797c629be566ca9cb76dc",
+  measurementId: "G-3V60QLSH03"
+};
+
+// ImgBB API Key - ضع المفتاح هنا (غير آمن، للتجربة فقط)
+const IMGBB_API_KEY = "ضع_مفتاح_ImgBB_هنا";
+
+const FACE_API_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js";
+const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model";
+
+const MATCH_THRESHOLD = 0.6;
+const SCAN_INTERVAL_MS = 1200;
+const UNKNOWN_COOLDOWN_MS = 60 * 1000; // 60 ثانية بين كل رفع لصورة مجهول
+
+// ====== INIT ======
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = initializeFirestore(app, {
+  localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() })
+});
+
+// ====== DOM ======
+const $ = (id) => document.getElementById(id);
+const screens = {
+  login: $("screen-login"),
+  loading: $("screen-loading"),
+  notlinked: $("screen-notlinked"),
+  camera: $("screen-camera"),
+};
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove("active"));
+  screens[name].classList.add("active");
+}
+
+// ====== AUTH ======
+const provider = new GoogleAuthProvider();
+
+$("googleLoginBtn").addEventListener("click", async () => {
+  $("loginError").classList.add("hidden");
+  $("loginLoader").classList.remove("hidden");
+  try {
+    await signInWithPopup(auth, provider);
+  } catch (e) {
+    $("loginError").textContent = "فشل تسجيل الدخول: " + e.message;
+    $("loginError").classList.remove("hidden");
+  } finally {
+    $("loginLoader").classList.add("hidden");
+  }
+});
+
+$("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  location.reload();
+});
+
+$("retryLinkBtn").addEventListener("click", () => checkLinkAndStart());
+
+let currentUser = null;
+let faceApiReady = false;
+let modelsLoaded = false;
+let knownStudents = [];
+let lastUnknownUpload = 0;
+let scanning = false;
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    currentUser = null;
+    $("userBox").style.display = "none";
+    showScreen("login");
+    return;
+  }
+  currentUser = user;
+  $("userBox").style.display = "flex";
+  $("userName").textContent = user.displayName || user.email;
+  $("userPhoto").src = user.photoURL || "";
+  await checkLinkAndStart();
+});
+
+async function checkLinkAndStart() {
+  if (!currentUser) return;
+  showScreen("loading");
+  $("loadingText").textContent = "جاري التحقق من ربط الحساب...";
+
+  try {
+    const adminDoc = await getDoc(doc(db, "admins", currentUser.uid));
+    if (!adminDoc.exists()) {
+      showScreen("notlinked");
+      return;
+    }
+  } catch (e) {
+    $("loadingText").textContent = "خطأ في التحقق: " + e.message;
+    return;
+  }
+
+  if (!modelsLoaded) {
+    $("loadingText").textContent = "جاري تحميل موديلات التعرف على الوجوه...";
+    await loadFaceApi();
+    modelsLoaded = true;
+  }
+
+  $("loadingText").textContent = "جاري تحميل بيانات الطلاب...";
+  await loadKnownStudents();
+
+  showScreen("camera");
+  await startCamera();
+  startScanLoop();
+}
+
+// ====== FACE API ======
+async function loadFaceApi() {
+  if (faceApiReady) return;
+  await new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = FACE_API_URL;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error("فشل تحميل face-api"));
+    document.head.appendChild(s);
+  });
+  await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
+  await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
+  faceApiReady = true;
+}
+
+async function loadKnownStudents() {
+  knownStudents = [];
+  const snap = await getDocs(collection(db, "students"));
+  snap.forEach(d => {
+    const data = d.data();
+    if (Array.isArray(data.descriptor) && data.descriptor.length === 128) {
+      knownStudents.push({
+        id: d.id,
+        name: data.name || "بدون اسم",
+        descriptor: new Float32Array(data.descriptor),
+        paid: !!data.paid,
+      });
+    }
+  });
+  addLog(`تم تحميل ${knownStudents.length} طالب`);
+}
+
+// ====== CAMERA ======
+const video = $("video");
+const overlay = $("overlay");
+let overlayCtx = overlay.getContext("2d");
+
+async function startCamera() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+      audio: false,
+    });
+    video.srcObject = stream;
+    await new Promise(r => video.onloadedmetadata = r);
+    resizeOverlay();
+    window.addEventListener("resize", resizeOverlay);
+  } catch (e) {
+    setCamStatus("خطأ في الكاميرا: " + e.message, "err");
+  }
+}
+
+function resizeOverlay() {
+  overlay.width = video.clientWidth;
+  overlay.height = video.clientHeight;
+}
+
+function setCamStatus(text, cls) {
+  const el = $("camStatus");
+  el.textContent = text;
+  el.className = "cam-status " + (cls || "scanning");
+}
+
+// ====== SCAN LOOP ======
+async function startScanLoop() {
+  if (scanning) return;
+  scanning = true;
+  while (scanning) {
+    if (video.readyState === 4 && knownStudents.length >= 0) {
+      try {
+        await scanOnce();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    await new Promise(r => setTimeout(r, SCAN_INTERVAL_MS));
+  }
+}
+
+async function scanOnce() {
+  if (!faceApiReady) return;
+
+  const detection = await faceapi
+    .detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
+    .withFaceLandmarks()
+    .withFaceDescriptor();
+
+  overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
+
+  if (!detection) {
+    setCamStatus("لا يوجد وجه أمام الكاميرا", "scanning");
+    return;
+  }
+
+  drawBox(detection);
+
+  const result = findBestMatch(detection.descriptor);
+
+  if (result && result.distance <= MATCH_THRESHOLD) {
+    setCamStatus("تم التعرف", "ok");
+    await handleRecognized(result.student);
+  } else {
+    setCamStatus("وجه غير معروف", "err");
+    await handleUnknown(detection);
+  }
+}
+
+function drawBox(detection) {
+  const box = detection.detection.box;
+  const sx = overlay.width / video.videoWidth;
+  const sy = overlay.height / video.videoHeight;
+  const x = box.x * sx, y = box.y * sy, w = box.width * sx, h = box.height * sy;
+
+  overlayCtx.strokeStyle = "#4f8cff";
+  overlayCtx.lineWidth = 3;
+  overlayCtx.shadowColor = "#4f8cff";
+  overlayCtx.shadowBlur = 14;
+  overlayCtx.strokeRect(x, y, w, h);
+  overlayCtx.shadowBlur = 0;
+
+  // landmarks
+  const pts = detection.landmarks.positions;
+  overlayCtx.fillStyle = "#7c5cff";
+  for (const p of pts) {
+    overlayCtx.beginPath();
+    overlayCtx.arc(p.x * sx, p.y * sy, 1.6, 0, Math.PI * 2);
+    overlayCtx.fill();
+  }
+}
+
+function findBestMatch(descriptor) {
+  let best = null;
+  for (const s of knownStudents) {
+    const d = euclidean(descriptor, s.descriptor);
+    if (!best || d < best.distance) best = { student: s, distance: d };
+  }
+  return best;
+}
+
+function euclidean(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) {
+    const diff = a[i] - b[i];
+    sum += diff * diff;
+  }
+  return Math.sqrt(sum);
+}
+
+// ====== RECOGNIZED ======
+let lastRecognizedId = null;
+let lastRecognizedAt = 0;
+
+async function handleRecognized(student) {
+  const now = Date.now();
+  // امنع التكرار السريع لنفس الطالب
+  if (lastRecognizedId === student.id && now - lastRecognizedAt < 15000) return;
+  lastRecognizedId = student.id;
+  lastRecognizedAt = now;
+
+  showResult(student.name, student.paid ? "تم تسجيل الحضور" : "حاضر - لم يدفع الشهر", student.paid);
+
+  try {
+    await addDoc(collection(db, "attendance"), {
+      studentId: student.id,
+      studentName: student.name,
+      paid: student.paid,
+      timestamp: serverTimestamp(),
+      dateKey: new Date().toISOString().slice(0, 10),
+    });
+    addLog(`حضور: ${student.name}`);
+  } catch (e) {
+    addLog("خطأ في تسجيل الحضور: " + e.message);
+  }
+}
+
+// ====== UNKNOWN ======
+async function handleUnknown(detection) {
+  const now = Date.now();
+  if (now - lastUnknownUpload < UNKNOWN_COOLDOWN_MS) return;
+  lastUnknownUpload = now;
+
+  try {
+    const dataUrl = captureFrameDataUrl(detection.detection.box);
+    const imageUrl = await uploadToImgBB(dataUrl);
+
+    await addDoc(collection(db, "unknown_visitors"), {
+      imageUrl,
+      timestamp: serverTimestamp(),
+      status: "pending",
+    });
+    addLog("تم إرسال صورة شخص مجهول للأدمن");
+  } catch (e) {
+    addLog("خطأ في رفع الصورة: " + e.message);
+  }
+}
+
+function captureFrameDataUrl(box) {
+  const c = document.createElement("canvas");
+  const pad = 40;
+  const sx = video.videoWidth / video.clientWidth;
+  const sy = video.videoHeight / video.clientHeight;
+  const x = Math.max(0, (box.x - pad) * sx);
+  const y = Math.max(0, (box.y - pad) * sy);
+  const w = Math.min(video.videoWidth - x, (box.width + pad * 2) * sx);
+  const h = Math.min(video.videoHeight - y, (box.height + pad * 2) * sy);
+
+  c.width = w;
+  c.height = h;
+  c.getContext("2d").drawImage(video, x, y, w, h, 0, 0, w, h);
+  return c.toDataURL("image/jpeg", 0.85);
+}
+
+async function uploadToImgBB(dataUrl) {
+  const base64 = dataUrl.split(",")[1];
+  const form = new FormData();
+  form.append("key", IMGBB_API_KEY);
+  form.append("image", base64);
+
+  const res = await fetch("https://api.imgbb.com/1/upload", {
+    method: "POST",
+    body: form,
+  });
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error?.message || "فشل رفع الصورة");
+  return json.data.url;
+}
+
+// ====== RESULT UI ======
+function showResult(name, sub, paid) {
+  const banner = $("resultBanner");
+  const badge = $("resultBadge");
+  banner.className = "result-banner show " + (paid ? "success" : "warn");
+  $("resultName").textContent = name;
+  $("resultSub").textContent = sub;
+  badge.innerHTML = paid
+    ? '<span class="badge ok">مدفوع</span>'
+    : '<span class="badge no">غير مدفوع</span>';
+  setTimeout(() => banner.classList.remove("show"), 5000);
+}
+
+function addLog(text) {
+  const list = $("logList");
+  const item = document.createElement("div");
+  item.className = "log-item";
+  const time = new Date().toLocaleTimeString("ar-EG");
+  item.innerHTML = `<span>${text}</span><span>${time}</span>`;
+  list.prepend(item);
+  while (list.children.length > 30) list.removeChild(list.lastChild);
+}
+
+// ربط faceapi بالـ window بعد تحميل السكريبت
+window.addEventListener("load", () => {
+  if (window.faceapi) faceApiReady = true;
+});
+</script>
+</body>
+</html>
