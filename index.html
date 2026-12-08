@@ -3,30 +3,32 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#070b18" />
+<meta name="theme-color" content="#f8f9fa" />
 <title>FaceGate · Camera</title>
 <style>
   :root {
-    --bg-1: #070b18;
-    --bg-2: #0e1630;
-    --glass: rgba(255, 255, 255, 0.06);
-    --glass-hi: rgba(255, 255, 255, 0.12);
-    --border: rgba(255, 255, 255, 0.14);
-    --accent: #5b8cff;
-    --accent-2: #a56bff;
-    --accent-3: #3ddcff;
-    --success: #34d399;
-    --danger: #ff5c7a;
-    --warn: #fbbf24;
-    --text: #eef3ff;
-    --muted: #93a1c4;
-    --radius: 20px;
-    --radius-sm: 14px;
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface-2: #f1f3f4;
+    --border: #dadce0;
+    --border-hover: #bdc1c6;
+    --text: #202124;
+    --text-dim: #5f6368;
+    --muted: #80868b;
+    --primary: #1a73e8;
+    --primary-hover: #1765cc;
+    --success: #1e8e3e;
+    --success-bg: #e6f4ea;
+    --warn: #b06000;
+    --warn-bg: #fef7e0;
+    --danger: #d93025;
+    --danger-bg: #fce8e6;
+    --radius: 8px;
+    --radius-sm: 6px;
+    --shadow-1: 0 1px 2px rgba(60,64,67,0.1), 0 1px 3px rgba(60,64,67,0.08);
+    --shadow-2: 0 4px 12px rgba(60,64,67,0.12);
     --font: "Segoe UI", "Tahoma", system-ui, -apple-system, sans-serif;
-    --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --dur: 0.55s;
-    --pad: clamp(14px, 2vw, 24px);
-    --gap: clamp(12px, 1.6vw, 20px);
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -34,11 +36,10 @@
 
   body {
     font-family: var(--font);
+    background: var(--bg);
     color: var(--text);
-    background: var(--bg-1);
-    overflow: hidden;
-    position: relative;
     min-height: 100dvh;
+    overflow: hidden;
     padding:
       env(safe-area-inset-top, 0)
       env(safe-area-inset-right, 0)
@@ -46,125 +47,91 @@
       env(safe-area-inset-left, 0);
   }
 
-  /* animated background */
-  body::before,
-  body::after {
-    content: "";
-    position: fixed;
-    width: 70vmax;
-    height: 70vmax;
-    border-radius: 50%;
-    filter: blur(100px);
-    opacity: 0.5;
-    z-index: -1;
-    animation: float 20s var(--ease) infinite alternate;
-    pointer-events: none;
-  }
-  body::before {
-    background: radial-gradient(circle, #2a4bff 0%, transparent 70%);
-    top: -30vmax; right: -15vmax;
-  }
-  body::after {
-    background: radial-gradient(circle, #a52aff 0%, transparent 70%);
-    bottom: -35vmax; left: -20vmax;
-    animation-delay: -8s;
-  }
-  @keyframes float {
-    from { transform: translate3d(0,0,0) scale(1); }
-    to   { transform: translate3d(5vmax, 4vmax, 0) scale(1.18); }
-  }
-
-  /* ==== APP SHELL ==== */
+  /* ============ APP SHELL ============ */
   .app {
     display: flex;
     flex-direction: column;
     height: 100dvh;
     width: 100%;
-    padding: var(--pad);
-    gap: var(--gap);
-    position: relative;
-    z-index: 1;
   }
 
-  /* ==== HEADER ==== */
-  .header {
+  /* ============ TOP BAR ============ */
+  .topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
   .brand {
-    font-size: clamp(16px, 2.2vw, 22px);
-    font-weight: 800;
-    letter-spacing: 0.5px;
     display: flex;
     align-items: center;
     gap: 10px;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
   }
-  .brand .dot {
-    width: 9px; height: 9px; border-radius: 50%;
-    background: var(--accent-3);
-    box-shadow: 0 0 16px var(--accent-3);
-    animation: pulseDot 2s ease-in-out infinite;
+  .brand-mark {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
   }
-  @keyframes pulseDot {
-    0%,100% { transform: scale(1); opacity: 1; }
-    50% { transform: scale(1.4); opacity: 0.6; }
-  }
-  .brand span {
-    background: linear-gradient(90deg, var(--accent), var(--accent-2));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-
   .user-box {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     font-size: 13px;
-    color: var(--muted);
-    padding: 5px 10px 5px 5px;
-    border-radius: 999px;
-    background: var(--glass);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(12px);
-    animation: fadeIn 0.4s var(--ease) both;
+    color: var(--text-dim);
   }
   .user-box img {
-    width: 30px; height: 30px; border-radius: 50%;
+    width: 32px; height: 32px;
+    border-radius: 50%;
     border: 1px solid var(--border);
     object-fit: cover;
   }
-  .user-box .name { color: var(--text); font-weight: 600; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(-6px); }
-    to   { opacity: 1; transform: translateY(0); }
+  .btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
   }
+  .btn-logout:hover { background: var(--surface-2); border-color: var(--border-hover); }
 
-  /* ==== SCREENS ==== */
+  /* ============ STAGE ============ */
   .stage {
     flex: 1;
     min-height: 0;
     position: relative;
     display: flex;
   }
+
   .screen {
     display: none;
     opacity: 0;
-    transform: translateY(12px);
-    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+    transition: opacity 0.3s var(--ease);
     width: 100%;
     min-height: 0;
+    flex-direction: column;
   }
   .screen.active {
     display: flex;
-    flex-direction: column;
     opacity: 1;
-    transform: translateY(0);
   }
 
-  /* ==== LOGIN / LOADING / NOTLINKED ==== */
+  /* ============ COMMON ============ */
   .center-content {
     flex: 1;
     display: flex;
@@ -172,257 +139,309 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 20px;
-    gap: 10px;
+    padding: 32px 20px;
+    gap: 16px;
   }
   .center-content h1 {
-    font-size: clamp(24px, 4vw, 34px);
-    background: linear-gradient(90deg, var(--text), var(--muted));
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .center-content p {
-    color: var(--muted);
-    line-height: 1.8;
-    max-width: 480px;
-    font-size: clamp(13px, 1.6vw, 15px);
-  }
-
-  /* ==== BUTTONS ==== */
-  .btn {
-    cursor: pointer;
-    border: none;
-    border-radius: var(--radius-sm);
-    padding: 14px 26px;
-    min-height: 44px;
-    font-size: 15px;
-    font-weight: 700;
-    font-family: var(--font);
-    color: #fff;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    transition: transform 0.2s var(--ease), box-shadow 0.3s var(--ease), filter 0.2s;
-    box-shadow: 0 12px 32px rgba(91, 140, 255, 0.4);
-    position: relative;
-    overflow: hidden;
-    isolation: isolate;
-  }
-  .btn::after {
-    content: "";
-    position: absolute; inset: 0;
-    background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.4) 50%, transparent 70%);
-    transform: translateX(-100%);
-    transition: transform 0.8s var(--ease);
-    z-index: -1;
-  }
-  .btn:hover::after { transform: translateX(100%); }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 18px 40px rgba(91, 140, 255, 0.55); }
-  .btn:active { transform: translateY(0) scale(0.98); }
-  .btn.ghost {
-    background: transparent;
-    border: 1px solid var(--border);
-    box-shadow: none;
+    font-size: clamp(20px, 3vw, 24px);
+    font-weight: 600;
     color: var(--text);
   }
-  .btn.ghost:hover { background: var(--glass-hi); }
-
-  /* ==== LOADER ==== */
-  .loader {
-    width: 46px; height: 46px;
-    border: 3px solid rgba(255,255,255,0.12);
-    border-top-color: var(--accent);
-    border-right-color: var(--accent-2);
-    border-radius: 50%;
-    animation: spin 0.9s linear infinite;
+  .center-content p {
+    color: var(--text-dim);
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 480px;
   }
-  @keyframes spin { to { transform: rotate(360deg); } }
 
-  /* ==== CAMERA SCREEN LAYOUT ==== */
+  .btn {
+    padding: 10px 24px;
+    border-radius: var(--radius-sm);
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s var(--ease), box-shadow 0.2s var(--ease);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: var(--shadow-1);
+  }
+  .btn-primary:hover { background: var(--primary-hover); box-shadow: var(--shadow-2); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-outline {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-outline:hover { background: var(--surface-2); border-color: var(--border-hover); }
+
+  /* ============ SPINNER (نقاط بتلف) ============ */
+  .dot-spinner {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    justify-content: center;
+  }
+  .dot-spinner span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--primary);
+    animation: dotBounce 1.2s infinite ease-in-out;
+  }
+  .dot-spinner span:nth-child(1) { animation-delay: -0.24s; }
+  .dot-spinner span:nth-child(2) { animation-delay: -0.12s; }
+  .dot-spinner span:nth-child(3) { animation-delay: 0s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.5); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ============ PROGRESS BAR ============ */
+  .progress-track {
+    width: 100%;
+    max-width: 320px;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    width: 0%;
+    transition: width 0.3s var(--ease);
+    border-radius: 999px;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* ============ CAMERA LAYOUT ============ */
   .camera-layout {
     flex: 1;
     display: grid;
     grid-template-columns: 1fr;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: var(--gap);
+    grid-template-rows: 1fr auto;
+    gap: 16px;
+    padding: 16px;
     min-height: 0;
     height: 100%;
   }
 
   .cam-wrap {
     position: relative;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
     background: #000;
     border-radius: var(--radius);
     overflow: hidden;
-    border: 1px solid var(--border);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
-    animation: fadeIn 0.6s var(--ease) both;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    box-shadow: var(--shadow-2);
   }
   #video, #overlay {
-    position: absolute; inset: 0;
-    width: 100%; height: 100%;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     object-fit: cover;
   }
   #overlay { pointer-events: none; }
 
-  .cam-status {
+  .cam-status-bar {
     position: absolute;
-    top: 14px; right: 14px;
-    padding: 8px 16px;
+    top: 12px;
+    right: 12px;
+    left: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .status-pill {
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    padding: 6px 14px;
     border-radius: 999px;
     font-size: 12px;
-    font-weight: 700;
-    background: rgba(0,0,0,0.6);
-    border: 1px solid var(--border);
-    backdrop-filter: blur(10px);
-    transition: color 0.3s var(--ease), border-color 0.3s var(--ease);
+    font-weight: 500;
     display: flex;
     align-items: center;
     gap: 8px;
+    backdrop-filter: blur(4px);
   }
-  .cam-status::before {
+  .status-pill::before {
     content: "";
-    width: 8px; height: 8px; border-radius: 50%;
-    background: currentColor;
-    box-shadow: 0 0 10px currentColor;
-    animation: pulseDot 1.6s ease-in-out infinite;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    animation: pulse 1.5s ease-in-out infinite;
   }
-  .cam-status.scanning { color: var(--accent-3); }
-  .cam-status.ok { color: var(--success); }
-  .cam-status.warn { color: var(--warn); }
-  .cam-status.err { color: var(--danger); }
-
-  /* ==== SIDE PANEL (result + log) ==== */
-  .side-panel {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
-    min-height: 0;
+  .status-pill.scanning::before { background: #8ab4f8; }
+  .status-pill.ok::before { background: #81c995; }
+  .status-pill.warn::before { background: #fdd663; }
+  .status-pill.err::before { background: #f28b82; }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
   }
 
+  .fps-counter {
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: monospace;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ============ RESULT BANNER ============ */
   .result-banner {
-    padding: 16px 20px;
-    border-radius: var(--radius-sm);
+    background: var(--surface);
     border: 1px solid var(--border);
-    background: var(--glass);
-    backdrop-filter: blur(14px);
+    border-radius: var(--radius);
+    padding: 16px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
+    gap: 16px;
     opacity: 0;
-    transform: translateY(-10px);
+    transform: translateY(8px);
     pointer-events: none;
-    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease), border-color 0.3s, background 0.3s;
+    transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+    box-shadow: var(--shadow-1);
+    flex-wrap: wrap;
   }
   .result-banner.show {
-    opacity: 1; transform: translateY(0); pointer-events: auto;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
   }
-  .result-banner.success { border-color: rgba(52,211,153,0.5); background: rgba(52,211,153,0.09); }
-  .result-banner.warn    { border-color: rgba(251,191,36,0.5);  background: rgba(251,191,36,0.09); }
-  .result-banner.danger  { border-color: rgba(255,92,122,0.5);  background: rgba(255,92,122,0.09); }
+  .result-banner.success { border-right: 4px solid var(--success); background: var(--success-bg); }
+  .result-banner.warn    { border-right: 4px solid var(--warn);    background: var(--warn-bg); }
+  .result-banner.danger  { border-right: 4px solid var(--danger);  background: var(--danger-bg); }
 
-  .result-name {
-    font-size: clamp(16px, 2vw, 22px);
-    font-weight: 800;
-    letter-spacing: 0.3px;
+  .result-info { display: flex; flex-direction: column; gap: 4px; }
+  .result-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
   }
-  .result-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .result-sub { font-size: 13px; color: var(--text-dim); }
 
-  .badge {
-    display: inline-block;
-    padding: 7px 14px;
+  .result-badge {
+    padding: 6px 14px;
     border-radius: 999px;
     font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 0.4px;
-    animation: badgeIn 0.45s var(--ease) both;
+    font-weight: 600;
   }
-  @keyframes badgeIn {
-    from { opacity: 0; transform: scale(0.7); }
-    to   { opacity: 1; transform: scale(1); }
-  }
-  .badge.ok { background: rgba(52,211,153,0.18); color: var(--success); box-shadow: 0 0 20px rgba(52,211,153,0.25); }
-  .badge.no { background: rgba(255,92,122,0.18); color: var(--danger); box-shadow: 0 0 20px rgba(255,92,122,0.25); }
+  .result-badge.ok { background: var(--success); color: #fff; }
+  .result-badge.warn { background: var(--warn); color: #fff; }
+  .result-badge.danger { background: var(--danger); color: #fff; }
 
-  .log {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    font-size: 13px;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 16px;
-    background: var(--glass);
-    backdrop-filter: blur(14px);
-    scrollbar-width: thin;
-    scrollbar-color: var(--border) transparent;
-  }
-  .log::-webkit-scrollbar { width: 6px; }
-  .log::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
-
-  .log-item {
-    padding: 7px 0;
-    border-bottom: 1px dashed rgba(255,255,255,0.06);
+  /* ============ SKELETON ============ */
+  .skeleton-wrap {
+    padding: 20px;
     display: flex;
-    justify-content: space-between;
-    gap: 10px;
-    animation: logIn 0.4s var(--ease) both;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    flex: 1;
   }
-  @keyframes logIn {
-    from { opacity: 0; transform: translateX(14px); }
-    to   { opacity: 1; transform: translateX(0); }
+  .skeleton-line {
+    height: 16px;
+    background: linear-gradient(90deg, var(--surface-2) 0%, #e8eaed 50%, var(--surface-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-sm);
   }
-  .log-item:last-child { border-bottom: none; }
-  .log-item .time { font-size: 11px; opacity: 0.7; flex-shrink: 0; }
+  .skeleton-line.w-60 { width: 60%; }
+  .skeleton-line.w-40 { width: 40%; }
+  .skeleton-line.w-80 { width: 80%; }
+  .skeleton-card {
+    height: 80px;
+    background: linear-gradient(90deg, var(--surface-2) 0%, #e8eaed 50%, var(--surface-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius);
+  }
+  @keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  /* ============ ALERT ============ */
+  .alert {
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    line-height: 1.7;
+    max-width: 480px;
+    text-align: right;
+    width: 100%;
+  }
+  .alert-error {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid rgba(217, 48, 37, 0.2);
+  }
+  .alert-warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+    border: 1px solid rgba(176, 96, 0, 0.2);
+  }
+  .alert-info {
+    background: #e8f0fe;
+    color: var(--primary);
+    border: 1px solid rgba(26, 115, 232, 0.2);
+  }
+  .alert code {
+    background: rgba(0,0,0,0.08);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: monospace;
+    word-break: break-all;
+    display: inline-block;
+    margin-top: 4px;
+  }
 
   .hidden { display: none !important; }
-  .mt { margin-top: 16px; }
 
-  /* ==== RESPONSIVE ==== */
-
-  /* Tablet: side-by-side */
-  @media (min-width: 768px) {
+  /* ============ RESPONSIVE ============ */
+  @media (min-width: 900px) {
     .camera-layout {
-      grid-template-columns: 1fr 320px;
+      grid-template-columns: 1fr 340px;
       grid-template-rows: 1fr;
     }
-    .camera-layout .cam-wrap { height: 100%; }
-    .side-panel {
-      height: 100%;
-      display: grid;
-      grid-template-rows: auto 1fr;
-    }
-    .result-banner { flex-direction: column; align-items: flex-start; }
+    .result-banner { flex-direction: column; align-items: flex-start; height: fit-content; }
   }
 
-  /* Desktop: wider side panel */
-  @media (min-width: 1200px) {
-    .camera-layout {
-      grid-template-columns: 1fr 380px;
-    }
-  }
-
-  /* Small phone: keep camera aspect, shrink panel */
-  @media (max-width: 480px) {
-    .camera-layout { grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr); }
-    .log { max-height: 140px; }
-    .user-box .name { display: none; }
-    .cam-status { font-size: 11px; padding: 6px 12px; }
-    .result-banner { padding: 14px 16px; }
-  }
-
-  /* Very short landscape (e.g. phone landscape) */
-  @media (max-height: 500px) and (orientation: landscape) {
-    .app { padding: 8px; gap: 8px; }
-    .camera-layout {
-      grid-template-columns: 1fr 1fr;
-      grid-template-rows: 1fr;
-    }
-    .log { max-height: 100%; }
-    .header .brand { font-size: 14px; }
+  @media (max-width: 600px) {
+    .topbar { padding: 10px 14px; }
+    .brand { font-size: 16px; }
+    .brand-mark { width: 28px; height: 28px; font-size: 12px; }
+    .user-box img { width: 28px; height: 28px; }
+    .user-box .user-name { display: none; }
+    .camera-layout { padding: 10px; gap: 10px; }
+    .result-banner { padding: 12px 14px; }
+    .result-title { font-size: 15px; }
   }
 </style>
 </head>
@@ -430,62 +449,85 @@
 
 <div class="app">
 
-  <div class="header">
-    <div class="brand"><span class="dot"></span>Face<span>Gate</span> · Camera</div>
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">FG</div>
+      <span>FaceGate · Camera</span>
+    </div>
     <div class="user-box" id="userBox" style="display:none;">
       <img id="userPhoto" alt="user" />
-      <span class="name" id="userName"></span>
-      <button class="btn ghost" style="padding:6px 12px;font-size:12px;min-height:auto;" id="logoutBtn">خروج</button>
+      <span class="user-name" id="userName"></span>
+      <button class="btn-logout" id="logoutBtn">تسجيل خروج</button>
     </div>
   </div>
 
+  <!-- STAGE -->
   <div class="stage">
 
-    <!-- LOGIN -->
+    <!-- SCREEN: LOGIN -->
     <div class="screen active" id="screen-login">
       <div class="center-content">
         <h1>تسجيل الدخول</h1>
-        <p>سجل دخول بحساب Google الخاص بالأدمن. لن تعمل الكاميرا إلا بعد التأكد من ربط الحساب بلوحة التحكم.</p>
-        <button class="btn mt" id="googleLoginBtn">تسجيل الدخول بـ Google</button>
-        <div class="loader hidden mt" id="loginLoader"></div>
-        <p id="loginError" class="hidden" style="color:var(--danger);"></p>
+        <p>سجل دخول بحساب الأدمن المصرح له للبدء في تشغيل الكاميرا وتسجيل الحضور.</p>
+        <button class="btn btn-primary" id="googleLoginBtn">
+          تسجيل الدخول بواسطة Google
+        </button>
+        <div class="dot-spinner hidden" id="loginSpinner">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="alert alert-error hidden" id="loginError"></div>
       </div>
     </div>
 
-    <!-- LOADING -->
+    <!-- SCREEN: LOADING (Skeleton + Spinner + Progress) -->
     <div class="screen" id="screen-loading">
-      <div class="center-content">
-        <div class="loader"></div>
-        <p id="loadingText">جاري تحميل موديلات التعرف على الوجوه...</p>
+      <div class="center-content" style="padding: 20px;">
+        <div class="dot-spinner">
+          <span></span><span></span><span></span>
+        </div>
+        <h1 id="loadingTitle" style="font-size:18px;margin-top:12px;">جاري التحقق...</h1>
+        <p id="loadingSubtitle" style="font-size:13px;">يرجى الانتظار</p>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-label" id="progressLabel">0%</div>
+      </div>
+      <div class="skeleton-wrap" style="flex:none;">
+        <div class="skeleton-line w-60"></div>
+        <div class="skeleton-line w-80"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-line w-40"></div>
       </div>
     </div>
 
-    <!-- NOT LINKED -->
-    <div class="screen" id="screen-notlinked">
+    <!-- SCREEN: NOT AUTHORIZED -->
+    <div class="screen" id="screen-unauthorized">
       <div class="center-content">
-        <h1 style="color:var(--warn);">الحساب غير مرتبط</h1>
-        <p>هذا الحساب غير مصرح له باستخدام الكاميرا. يرجى تسجيل الدخول أولاً إلى لوحة تحكم الأدمن بنفس الحساب، ثم إعادة المحاولة هنا.</p>
-        <button class="btn ghost mt" id="retryLinkBtn">إعادة المحاولة</button>
+        <h1 style="color: var(--danger);">غير مصرح</h1>
+        <p id="unauthReason">هذا الحساب غير مصرح له باستخدام الكاميرا.</p>
+        <div class="alert alert-error hidden" id="unauthDetails"></div>
+        <button class="btn btn-outline" id="retryAuthBtn">إعادة المحاولة</button>
       </div>
     </div>
 
-    <!-- CAMERA -->
+    <!-- SCREEN: CAMERA -->
     <div class="screen" id="screen-camera">
       <div class="camera-layout">
         <div class="cam-wrap">
           <video id="video" autoplay muted playsinline></video>
           <canvas id="overlay"></canvas>
-          <div class="cam-status scanning" id="camStatus">جاري البحث...</div>
-        </div>
-        <div class="side-panel">
-          <div class="result-banner" id="resultBanner">
-            <div>
-              <div class="result-name" id="resultName"></div>
-              <div class="result-sub" id="resultSub"></div>
-            </div>
-            <div id="resultBadge"></div>
+          <div class="cam-status-bar">
+            <div class="status-pill scanning" id="camStatus">جاري البحث...</div>
+            <div class="fps-counter" id="fpsCounter">0 FPS</div>
           </div>
-          <div class="log" id="logList"></div>
+        </div>
+        <div class="result-banner" id="resultBanner">
+          <div class="result-info">
+            <div class="result-title" id="resultTitle"></div>
+            <div class="result-sub" id="resultSub"></div>
+          </div>
+          <div class="result-badge" id="resultBadge"></div>
         </div>
       </div>
     </div>
@@ -493,17 +535,19 @@
   </div>
 </div>
 
+<!-- FIREBASE -->
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut
+  getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult,
+  onAuthStateChanged, signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {
-  initializeFirestore, persistentLocalCache, persistentSingleTabManager,
-  doc, getDoc, getDocs, collection, addDoc, serverTimestamp
+  getFirestore, collection, getDocs, addDoc, serverTimestamp,
+  enableIndexedDbPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// ===== CONFIG =====
+/* ============ CONFIG ============ */
 const firebaseConfig = {
   apiKey: "AIzaSyByCLX57FofcgyQxTjNVZwzaCzVppoaXLM",
   authDomain: "mrfacegate.firebaseapp.com",
@@ -514,114 +558,148 @@ const firebaseConfig = {
   measurementId: "G-3V60QLSH03"
 };
 
+const ADMIN_EMAIL = "a7med.mo.gamal@gmail.com";
 const FACE_API_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/dist/face-api.js";
 const MODEL_URL = "https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.13/model";
 
-const MATCH_THRESHOLD = 0.6;
-const SCAN_INTERVAL_MS = 1100;
+const MATCH_THRESHOLD = 0.55;
+const SCAN_THROTTLE_MS = 500;
 const UNKNOWN_COOLDOWN_MS = 60000;
+const RECOGNIZE_COOLDOWN_MS = 15000;
 
-// ===== INIT =====
+/* ============ INIT ============ */
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = initializeFirestore(app, {
-  localCache: persistentLocalCache({ tabManager: persistentSingleTabManager() })
+const db = getFirestore(app);
+
+enableIndexedDbPersistence(db).catch((err) => {
+  console.warn("[FaceGate] offline persistence:", err.code);
 });
 
+/* ============ HELPERS ============ */
 const $ = (id) => document.getElementById(id);
+
 const screens = {
   login: $("screen-login"),
   loading: $("screen-loading"),
-  notlinked: $("screen-notlinked"),
+  unauthorized: $("screen-unauthorized"),
   camera: $("screen-camera"),
 };
+
 function showScreen(name) {
   Object.entries(screens).forEach(([k, el]) => {
-    if (k === name) el.classList.add("active");
-    else el.classList.remove("active");
+    el.classList.toggle("active", k === name);
   });
 }
 
-// ===== AUTH =====
+function setProgress(pct, label) {
+  $("progressFill").style.width = pct + "%";
+  $("progressLabel").textContent = pct + "%" + (label ? " · " + label : "");
+}
+
+function setStatus(text, type) {
+  const el = $("camStatus");
+  el.textContent = text;
+  el.className = "status-pill " + (type || "scanning");
+}
+
+/* ============ STATE ============ */
+const state = {
+  user: null,
+  students: [],
+  lastUnknownAt: 0,
+  lastRecognizedId: null,
+  lastRecognizedAt: 0,
+  faceApiLoaded: false,
+  scanning: false,
+  lastScanAt: 0,
+};
+
+/* ============ AUTH ============ */
 const provider = new GoogleAuthProvider();
 
 $("googleLoginBtn").addEventListener("click", async () => {
   $("loginError").classList.add("hidden");
-  $("loginLoader").classList.remove("hidden");
+  $("loginSpinner").classList.remove("hidden");
   try {
-    await signInWithPopup(auth, provider);
+    await signInWithRedirect(auth, provider);
   } catch (e) {
     $("loginError").textContent = "فشل تسجيل الدخول: " + e.message;
     $("loginError").classList.remove("hidden");
-  } finally {
-    $("loginLoader").classList.add("hidden");
+    $("loginSpinner").classList.add("hidden");
   }
 });
 
 $("logoutBtn").addEventListener("click", async () => {
-  scanning = false;
+  state.scanning = false;
   await signOut(auth);
   location.reload();
 });
 
-$("retryLinkBtn").addEventListener("click", () => checkLinkAndStart());
+$("retryAuthBtn").addEventListener("click", () => checkAdminAndStart());
 
-let currentUser = null;
-let faceApiReady = false;
-let modelsLoaded = false;
-let knownStudents = [];
-let lastUnknownUpload = 0;
-let scanning = false;
-let lastRecognizedId = null;
-let lastRecognizedAt = 0;
+getRedirectResult(auth).catch((e) => {
+  console.error("[FaceGate] redirect:", e);
+});
 
 onAuthStateChanged(auth, async (user) => {
+  state.user = user;
   if (!user) {
-    currentUser = null;
     $("userBox").style.display = "none";
     showScreen("login");
     return;
   }
-  currentUser = user;
   $("userBox").style.display = "flex";
   $("userName").textContent = user.displayName || user.email;
   $("userPhoto").src = user.photoURL || "";
-  await checkLinkAndStart();
+  await checkAdminAndStart();
 });
 
-async function checkLinkAndStart() {
-  if (!currentUser) return;
+async function checkAdminAndStart() {
+  if (!state.user) return;
   showScreen("loading");
-  $("loadingText").textContent = "جاري التحقق من ربط الحساب...";
+  $("loadingTitle").textContent = "جاري التحقق من الحساب...";
+  $("loadingSubtitle").textContent = "يرجى الانتظار";
+  setProgress(20, "التحقق");
 
-  try {
-    const adminDoc = await getDoc(doc(db, "admins", currentUser.uid));
-    if (!adminDoc.exists()) {
-      showScreen("notlinked");
-      return;
-    }
-  } catch (e) {
-    $("loadingText").textContent = "خطأ في التحقق: " + e.message;
+  if (state.user.email !== ADMIN_EMAIL) {
+    $("unauthReason").textContent = "هذا الحساب غير مصرح له باستخدام الكاميرا.";
+    $("unauthDetails").innerHTML = `
+      الحساب المسجل: <code>${state.user.email}</code><br/>
+      الحساب المصرح: <code>${ADMIN_EMAIL}</code>
+    `;
+    $("unauthDetails").classList.remove("hidden");
+    showScreen("unauthorized");
     return;
   }
 
-  if (!modelsLoaded) {
-    $("loadingText").textContent = "جاري تحميل موديلات التعرف على الوجوه...";
-    await loadFaceApi();
-    modelsLoaded = true;
+  setProgress(40, "تحميل النماذج");
+
+  try {
+    if (!state.faceApiLoaded) {
+      await loadFaceApi();
+      state.faceApiLoaded = true;
+    }
+    setProgress(70, "تحميل الطلاب");
+    await loadStudents();
+    setProgress(100, "جاهز");
+    setTimeout(async () => {
+      showScreen("camera");
+      await startCamera();
+      startScanLoop();
+    }, 400);
+  } catch (e) {
+    console.error(e);
+    $("unauthReason").textContent = "حدث خطأ أثناء التحميل";
+    $("unauthDetails").innerHTML = `<code>${e.message}</code>`;
+    $("unauthDetails").classList.remove("hidden");
+    showScreen("unauthorized");
   }
-
-  $("loadingText").textContent = "جاري تحميل بيانات الطلاب...";
-  await loadKnownStudents();
-
-  showScreen("camera");
-  await startCamera();
-  startScanLoop();
 }
 
-// ===== FACE API =====
+/* ============ FACE API (Lazy) ============ */
 async function loadFaceApi() {
-  if (faceApiReady) return;
+  if (window.faceapi) return;
   await new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = FACE_API_URL;
@@ -629,30 +707,32 @@ async function loadFaceApi() {
     s.onerror = () => reject(new Error("فشل تحميل face-api"));
     document.head.appendChild(s);
   });
-  await faceapi.nets.ssdMobilenetv1.loadFromUri(MODEL_URL);
+  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
   await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_URL);
   await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_URL);
-  faceApiReady = true;
 }
 
-async function loadKnownStudents() {
-  knownStudents = [];
-  const snap = await getDocs(collection(db, "students"));
-  snap.forEach(d => {
-    const data = d.data();
-    if (Array.isArray(data.descriptor) && data.descriptor.length === 128) {
-      knownStudents.push({
-        id: d.id,
-        name: data.name || "بدون اسم",
-        descriptor: new Float32Array(data.descriptor),
-        paid: !!data.paid,
-      });
-    }
-  });
-  addLog(`تم تحميل ${knownStudents.length} طالب`);
+async function loadStudents() {
+  state.students = [];
+  try {
+    const snap = await getDocs(collection(db, "students"));
+    snap.forEach((d) => {
+      const data = d.data();
+      if (Array.isArray(data.descriptor) && data.descriptor.length === 128) {
+        state.students.push({
+          id: d.id,
+          name: data.name || "بدون اسم",
+          descriptor: new Float32Array(data.descriptor),
+          paid: !!data.paid,
+        });
+      }
+    });
+  } catch (e) {
+    console.warn("[FaceGate] load students:", e);
+  }
 }
 
-// ===== CAMERA =====
+/* ============ CAMERA ============ */
 const video = $("video");
 const overlay = $("overlay");
 const overlayCtx = overlay.getContext("2d");
@@ -660,15 +740,17 @@ const overlayCtx = overlay.getContext("2d");
 async function startCamera() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } },
+      video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
       audio: false,
     });
     video.srcObject = stream;
-    await new Promise(r => video.onloadedmetadata = r);
+    await new Promise((r) => (video.onloadedmetadata = r));
     resizeOverlay();
     window.addEventListener("resize", resizeOverlay);
+    startFpsCounter();
   } catch (e) {
-    setCamStatus("خطأ في الكاميرا: " + e.message, "err");
+    setStatus("خطأ في الكاميرا", "err");
+    console.error(e);
   }
 }
 
@@ -677,36 +759,57 @@ function resizeOverlay() {
   overlay.height = video.clientHeight;
 }
 
-function setCamStatus(text, cls) {
-  const el = $("camStatus");
-  el.textContent = text;
-  el.className = "cam-status " + (cls || "scanning");
+/* ============ FPS COUNTER ============ */
+function startFpsCounter() {
+  let frames = 0;
+  let last = performance.now();
+  const el = $("fpsCounter");
+  function tick() {
+    frames++;
+    const now = performance.now();
+    if (now - last >= 1000) {
+      el.textContent = frames + " FPS";
+      frames = 0;
+      last = now;
+    }
+    if (state.scanning) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
 }
 
-// ===== SCAN LOOP =====
-async function startScanLoop() {
-  if (scanning) return;
-  scanning = true;
-  while (scanning) {
-    if (video.readyState === 4) {
-      try { await scanOnce(); } catch (e) { console.error(e); }
+/* ============ SCAN LOOP (Throttled) ============ */
+function startScanLoop() {
+  if (state.scanning) return;
+  state.scanning = true;
+  loop();
+}
+
+async function loop() {
+  if (!state.scanning) return;
+
+  const now = performance.now();
+  if (now - state.lastScanAt >= SCAN_THROTTLE_MS && video.readyState === 4 && window.faceapi) {
+    state.lastScanAt = now;
+    try {
+      await scanOnce();
+    } catch (e) {
+      console.error(e);
     }
-    await new Promise(r => setTimeout(r, SCAN_INTERVAL_MS));
   }
+
+  requestAnimationFrame(loop);
 }
 
 async function scanOnce() {
-  if (!faceApiReady) return;
-
   const detection = await faceapi
-    .detectSingleFace(video, new faceapi.SsdMobilenetv1Options({ minConfidence: 0.5 }))
+    .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 }))
     .withFaceLandmarks()
     .withFaceDescriptor();
 
   overlayCtx.clearRect(0, 0, overlay.width, overlay.height);
 
   if (!detection) {
-    setCamStatus("لا يوجد وجه أمام الكاميرا", "scanning");
+    setStatus("لا يوجد وجه أمام الكاميرا", "scanning");
     return;
   }
 
@@ -715,10 +818,10 @@ async function scanOnce() {
   const result = findBestMatch(detection.descriptor);
 
   if (result && result.distance <= MATCH_THRESHOLD) {
-    setCamStatus("تم التعرف", "ok");
+    setStatus("تم التعرف", "ok");
     await handleRecognized(result.student);
   } else {
-    setCamStatus("وجه غير معروف", "err");
+    setStatus("شخص غير مسجل", "warn");
     await handleUnknown(detection);
   }
 }
@@ -727,26 +830,26 @@ function drawBox(detection) {
   const box = detection.detection.box;
   const sx = overlay.width / video.videoWidth;
   const sy = overlay.height / video.videoHeight;
-  const x = box.x * sx, y = box.y * sy, w = box.width * sx, h = box.height * sy;
+  const x = box.x * sx;
+  const y = box.y * sy;
+  const w = box.width * sx;
+  const h = box.height * sy;
 
-  overlayCtx.strokeStyle = "#5b8cff";
-  overlayCtx.lineWidth = 3;
-  overlayCtx.shadowColor = "#5b8cff";
-  overlayCtx.shadowBlur = 14;
+  overlayCtx.strokeStyle = "#1a73e8";
+  overlayCtx.lineWidth = 2;
   overlayCtx.strokeRect(x, y, w, h);
-  overlayCtx.shadowBlur = 0;
 
-  overlayCtx.fillStyle = "#a56bff";
+  overlayCtx.fillStyle = "#1a73e8";
   for (const p of detection.landmarks.positions) {
     overlayCtx.beginPath();
-    overlayCtx.arc(p.x * sx, p.y * sy, 1.6, 0, Math.PI * 2);
+    overlayCtx.arc(p.x * sx, p.y * sy, 1.2, 0, Math.PI * 2);
     overlayCtx.fill();
   }
 }
 
 function findBestMatch(descriptor) {
   let best = null;
-  for (const s of knownStudents) {
+  for (const s of state.students) {
     const d = euclidean(descriptor, s.descriptor);
     if (!best || d < best.distance) best = { student: s, distance: d };
   }
@@ -762,16 +865,20 @@ function euclidean(a, b) {
   return Math.sqrt(sum);
 }
 
-// ===== RECOGNIZED =====
+/* ============ HANDLERS ============ */
 async function handleRecognized(student) {
   const now = Date.now();
-  if (lastRecognizedId === student.id && now - lastRecognizedAt < 15000) return;
-  lastRecognizedId = student.id;
-  lastRecognizedAt = now;
+  if (state.lastRecognizedId === student.id && now - state.lastRecognizedAt < RECOGNIZE_COOLDOWN_MS) {
+    showResult(student.name, "تم تسجيل الحضور مسبقاً", student.paid ? "ok" : "warn", student.paid);
+    return;
+  }
+  state.lastRecognizedId = student.id;
+  state.lastRecognizedAt = now;
 
   showResult(
     student.name,
-    student.paid ? "تم تسجيل الحضور" : "حاضر - لم يدفع الشهر",
+    student.paid ? "تم تسجيل الحضور" : "حاضر - يرجى سداد الاشتراك",
+    student.paid ? "ok" : "warn",
     student.paid
   );
 
@@ -783,20 +890,20 @@ async function handleRecognized(student) {
       timestamp: serverTimestamp(),
       dateKey: new Date().toISOString().slice(0, 10),
     });
-    addLog(`حضور: ${student.name}`);
   } catch (e) {
-    addLog("خطأ في تسجيل الحضور: " + e.message);
+    console.warn("[FaceGate] save attendance (offline?):", e);
   }
 }
 
-// ===== UNKNOWN =====
 async function handleUnknown(detection) {
   const now = Date.now();
-  if (now - lastUnknownUpload < UNKNOWN_COOLDOWN_MS) return;
-  lastUnknownUpload = now;
+  if (now - state.lastUnknownAt < UNKNOWN_COOLDOWN_MS) return;
+  state.lastUnknownAt = now;
+
+  showResult("شخص غير مسجل", "جاري إرسال التنبيه للأدمن...", "danger", false);
 
   try {
-    const dataUrl = captureFrameDataUrl(detection.detection.box);
+    const dataUrl = captureFrame(detection.detection.box);
     const imageUrl = await uploadImage(dataUrl);
 
     await addDoc(collection(db, "unknown_visitors"), {
@@ -804,13 +911,12 @@ async function handleUnknown(detection) {
       timestamp: serverTimestamp(),
       status: "pending",
     });
-    addLog("تم إرسال صورة شخص مجهول للأدمن");
   } catch (e) {
-    addLog("خطأ في رفع الصورة: " + e.message);
+    console.warn("[FaceGate] unknown upload failed:", e);
   }
 }
 
-function captureFrameDataUrl(box) {
+function captureFrame(box) {
   const c = document.createElement("canvas");
   const pad = 40;
   const sx = video.videoWidth / video.clientWidth;
@@ -823,47 +929,44 @@ function captureFrameDataUrl(box) {
   c.width = w;
   c.height = h;
   c.getContext("2d").drawImage(video, x, y, w, h, 0, 0, w, h);
-  return c.toDataURL("image/jpeg", 0.85);
+  return c.toDataURL("image/jpeg", 0.8);
 }
 
-// ==== رفع الصورة عبر Vercel API (ImgBB key في env) ====
 async function uploadImage(dataUrl) {
   const res = await fetch("/api/upload", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ image: dataUrl }),
   });
-  if (!res.ok) {
-    const t = await res.text();
-    throw new Error("Upload failed: " + t);
-  }
+  if (!res.ok) throw new Error("Upload failed");
   const json = await res.json();
-  if (!json.url) throw new Error("No URL returned");
+  if (!json.url) throw new Error("No URL");
   return json.url;
 }
 
-// ===== RESULT UI =====
-function showResult(name, sub, paid) {
-  const banner = $("resultBanner");
-  const badge = $("resultBadge");
-  banner.className = "result-banner show " + (paid ? "success" : "warn");
-  $("resultName").textContent = name;
-  $("resultSub").textContent = sub;
-  badge.innerHTML = paid
-    ? '<span class="badge ok">مدفوع</span>'
-    : '<span class="badge no">غير مدفوع</span>';
-  clearTimeout(showResult._t);
-  showResult._t = setTimeout(() => banner.classList.remove("show"), 5000);
-}
+/* ============ RESULT UI ============ */
+let resultTimer = null;
 
-function addLog(text) {
-  const list = $("logList");
-  const item = document.createElement("div");
-  item.className = "log-item";
-  const time = new Date().toLocaleTimeString("ar-EG");
-  item.innerHTML = `<span>${text}</span><span class="time">${time}</span>`;
-  list.prepend(item);
-  while (list.children.length > 30) list.removeChild(list.lastChild);
+function showResult(title, sub, type, paid) {
+  const banner = $("resultBanner");
+  $("resultTitle").textContent = title;
+  $("resultSub").textContent = sub;
+  banner.className = "result-banner show " + type;
+
+  const badge = $("resultBadge");
+  if (type === "ok") {
+    badge.className = "result-badge ok";
+    badge.textContent = "حاضر";
+  } else if (type === "warn") {
+    badge.className = "result-badge warn";
+    badge.textContent = "مطلوب سداد";
+  } else {
+    badge.className = "result-badge danger";
+    badge.textContent = "غير مسجل";
+  }
+
+  clearTimeout(resultTimer);
+  resultTimer = setTimeout(() => banner.classList.remove("show"), 5000);
 }
 </script>
 </body>
